@@ -22,6 +22,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ITagRepository, TagRepository>();
+builder.Services.AddSingleton<ITokenBlacklistService, TokenBlacklistService>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
@@ -44,7 +45,18 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = builder.Configuration["Jwt:Audience"],
         IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(
             System.Text.Encoding.UTF8.GetBytes(builder.Configuration["Jwt:key"])
-        )
+        ),
+        // Validação para blacklist
+        LifetimeValidator = (notBefore, expires, securityToken, validationParameters) =>
+        {
+            var blacklistService = builder.Services.BuildServiceProvider().GetRequiredService<ITokenBlacklistService>();
+            var token = securityToken.UnsafeToString();
+            if (blacklistService.IsBlacklisted(token))
+            {
+                return false;
+            }
+            return expires > DateTime.UtcNow;
+        }
     };
 });
 

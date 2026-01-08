@@ -14,10 +14,13 @@ namespace PetsTudo.Controllers
     {
         private readonly IConfiguration _configuration;
         private readonly IAuthService _authService;
-        public AuthController(IConfiguration configuration, IAuthService authService)
+        private readonly ITokenBlacklistService _tokenBlacklistService;
+
+        public AuthController(IConfiguration configuration, IAuthService authService, ITokenBlacklistService tokenBlacklistService)
         {
             _configuration = configuration;
             _authService = authService;
+            _tokenBlacklistService = tokenBlacklistService;
         }
 
         //POST - api/auth/login
@@ -37,6 +40,16 @@ namespace PetsTudo.Controllers
         {
             var usuario = await _authService.CadastrarUsuario(cadastroRequest);
             return await Task.FromResult(CreatedAtAction(nameof(Cadastrar), new { id = usuario.Id }, usuario));
+        }
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout()
+        {
+            var token = Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
+            if (!string.IsNullOrEmpty(token))
+            {
+                _tokenBlacklistService.AddToBlacklist(token);
+            }
+            return Ok(new { Message = "Logout realizado com sucesso." });
         }
     }
 }
