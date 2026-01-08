@@ -44,7 +44,14 @@ namespace PetsTudo.Controllers
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
         {
-            var token = Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
+            var authHeader = Request.Headers["Authorization"].ToString();
+            if (string.IsNullOrEmpty(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            {
+                return BadRequest("Token inválido ou inexistente.");
+            }
+
+            var token = authHeader.Substring("Bearer ".Length).Trim();
+            
             if (!string.IsNullOrEmpty(token))
             {
                 _tokenBlacklistService.AddToBlacklist(token);

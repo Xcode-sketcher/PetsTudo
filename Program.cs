@@ -45,17 +45,27 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = builder.Configuration["Jwt:Audience"],
         IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(
             System.Text.Encoding.UTF8.GetBytes(builder.Configuration["Jwt:key"])
-        ),
-        // Validação para blacklist
-        LifetimeValidator = (notBefore, expires, securityToken, validationParameters) =>
+        )
+    };
+
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = context =>
         {
-            var blacklistService = builder.Services.BuildServiceProvider().GetRequiredService<ITokenBlacklistService>();
-            var token = securityToken.UnsafeToString();
-            if (blacklistService.IsBlacklisted(token))
+            var blacklistService = context.HttpContext.RequestServices.GetRequiredService<ITokenBlacklistService>();
+
+            var tokenString = context.SecurityToken switch
             {
-                return false;
+                System.IdentityModel.Tokens.Jwt.JwtSecurityToken jwt => jwt.RawData,
+                Microsoft.IdentityModel.JsonWebTokens.JsonWebToken jsonToken => jsonToken.EncodedToken,
+                _ => null
+            };
+
+            if (!string.IsNullOrEmpty(tokenString) && blacklistService.IsBlacklisted(tokenString))
+            {
+                context.Fail("Este token foi invalidado (logout).");
             }
-            return expires > DateTime.UtcNow;
+            return Task.CompletedTask;
         }
     };
 });
