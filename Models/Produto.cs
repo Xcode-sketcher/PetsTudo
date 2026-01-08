@@ -18,5 +18,6 @@ namespace PetsTudo.Models
         public decimal preco { get; set; }
         public DateTime dataCriacao { get; set; }
         public DateTime? dataAtualizacao { get; set; }
+        public ICollection<Tag> Tags { get; set; } = new List<Tag>();
     }
 }

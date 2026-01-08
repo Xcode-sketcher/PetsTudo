@@ -101,6 +101,23 @@ namespace PetsTudo.Migrations
                     b.ToTable("Produtos");
                 });
 
+            modelBuilder.Entity("PetsTudo.Models.Tag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("nome")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Tags");
+                });
+
             modelBuilder.Entity("PetsTudo.Models.Usuario", b =>
                 {
                     b.Property<int>("Id")
@@ -134,6 +151,36 @@ namespace PetsTudo.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Usuarios");
+                });
+
+            modelBuilder.Entity("ProdutoTag", b =>
+                {
+                    b.Property<int>("ProdutosId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TagsId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ProdutosId", "TagsId");
+
+                    b.HasIndex("TagsId");
+
+                    b.ToTable("ProdutoTags", (string)null);
+                });
+
+            modelBuilder.Entity("ProdutoTag", b =>
+                {
+                    b.HasOne("PetsTudo.Models.Produto", null)
+                        .WithMany()
+                        .HasForeignKey("ProdutosId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PetsTudo.Models.Tag", null)
+                        .WithMany()
+                        .HasForeignKey("TagsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

@@ -9,9 +9,9 @@ namespace PetsTudo.Services
 {
     public interface IAuthService
     {
-        public Task<string> GerarToken(string email);
-        public Task<bool> ValidarUsuario(string email, string senha);
-        public Task<UsuarioResponse> CadastrarUsuario(CadastroRequest cadastroRequest);
-        public Task<string> LogarUsuario(LoginRequest loginRequest);
+        Task<string> GerarToken(string email);
+        Task<bool> ValidarUsuario(string email, string senha);
+        Task<UsuarioResponse> CadastrarUsuario(CadastroRequest cadastroRequest);
+        Task<string> LogarUsuario(LoginRequest loginRequest);
     }
 }
