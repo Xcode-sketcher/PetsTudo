@@ -11,7 +11,7 @@ namespace PetsTudo.Services
     {
         public Task<string> GerarToken(string email);
         public Task<bool> ValidarUsuario(string email, string senha);
-        public Task<Usuario> CadastrarUsuario(CadastroRequest cadastroRequest);
+        public Task<UsuarioResponse> CadastrarUsuario(CadastroRequest cadastroRequest);
         public Task<string> LogarUsuario(LoginRequest loginRequest);
     }
 }

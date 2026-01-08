@@ -1,79 +1,67 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
-using PetsTudo.Services;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
-using PetsTudo.Data;
-using PetsTudo.Models;
-using Microsoft.AspNetCore.Identity.Data;
 using PetsTudo.DTOs;
+using PetsTudo.Models;
+using PetsTudo.Repositories;
 
 namespace PetsTudo.Services
 {
     public class AuthService : IAuthService
     {
-        private readonly IConfiguration _configuration;
-        private readonly AppDbContext _context;
-        public AuthService(IConfiguration configuration, AppDbContext context)
+        private readonly ITokenService _tokenService;
+        private readonly IUserRepository _userRepository;
+        private readonly IPasswordHasher _passwordHasher;
+
+        public AuthService(ITokenService tokenService, IUserRepository userRepository, IPasswordHasher passwordHasher)
         {
-            _configuration = configuration;
-            _context = context;
+            _tokenService = tokenService;
+            _userRepository = userRepository;
+            _passwordHasher = passwordHasher;
         }
         public async Task<string> GerarToken(string email)
         {
-            var key = Encoding.UTF8.GetBytes(_configuration["Jwt:key"]);
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var tokenDescriptor = new SecurityTokenDescriptor
-            {
-                Subject = new ClaimsIdentity(new[]
-                {
-                    new Claim(ClaimTypes.Email, email)
-                }),
-                Issuer = _configuration["Jwt:Issuer"],
-                Audience = _configuration["Jwt:Audience"],
-                Expires = DateTime.UtcNow.AddMinutes(Convert.ToDouble(_configuration["Jwt:ExpiresInMinutes"])),
-                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature),
-            };
-            var token = tokenHandler.CreateToken(tokenDescriptor);
-            return await Task.FromResult(tokenHandler.WriteToken(token));
+            var usuario = await _userRepository.GetByEmailAsync(email);
+            if (usuario == null) throw new Exception("Usuário não encontrado.");
+            return _tokenService.GerarToken(usuario);
         }
 
         public async Task<bool> ValidarUsuario(string email, string senha)
         {
-            var usuario = _context.Usuarios.FirstOrDefault(u => u.email == email && u.senha == senha);
-            return await Task.FromResult(usuario != null);
+            var usuario = await _userRepository.GetByEmailAsync(email);
+            if (usuario == null) return false;
+            return _passwordHasher.Verify(senha, usuario.senha);
         }
 
-        public async Task<Usuario> CadastrarUsuario(CadastroRequest cadastroRequest)
+        public async Task<UsuarioResponse> CadastrarUsuario(CadastroRequest cadastroRequest)
         {
-            cadastroRequest.senha = BCrypt.Net.BCrypt.HashPassword(cadastroRequest.senha);
+            var hashedSenha = _passwordHasher.Hash(cadastroRequest.senha);
             var novoUsuario = new Usuario
             {
                 nome = cadastroRequest.nome,
                 email = cadastroRequest.email,
-                senha = cadastroRequest.senha,
+                senha = hashedSenha,
                 perfil = "Usuario",
                 dataCriacao = DateTime.UtcNow
             };
 
-            _context.Usuarios.Add(novoUsuario);
-            await _context.SaveChangesAsync();
+            await _userRepository.AddAsync(novoUsuario);
 
-            return await Task.FromResult(novoUsuario);
+            return new UsuarioResponse
+            {
+                Id = novoUsuario.Id,
+                nome = novoUsuario.nome,
+                email = novoUsuario.email,
+                perfil = novoUsuario.perfil
+            };
         }
         public async Task<string> LogarUsuario(PetsTudo.DTOs.LoginRequest loginRequest)
         {
-            var usuario = _context.Usuarios.FirstOrDefault(u => u.email == loginRequest.email);
-            if (usuario != null && BCrypt.Net.BCrypt.Verify(loginRequest.senha, usuario.senha))
+            var usuario = await _userRepository.GetByEmailAsync(loginRequest.email);
+            if (usuario != null && _passwordHasher.Verify(loginRequest.senha, usuario.senha))
             {
-                var token = await GerarToken(usuario.email);
-                return await Task.FromResult(token);
+                return _tokenService.GerarToken(usuario);
             }
-            return await Task.FromResult<string?>(null);
+            return null;
         }
     }
 }
