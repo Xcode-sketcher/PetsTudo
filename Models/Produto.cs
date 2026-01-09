@@ -14,6 +14,8 @@ namespace PetsTudo.Models
         public string nome { get; set; }
         public string descricao { get; set; }
         public string fotoUrl { get; set; }
+        public int estoque { get; set; }
+
         [Column(TypeName = "decimal(18,2)")]
         public decimal preco { get; set; }
         public DateTime dataCriacao { get; set; }

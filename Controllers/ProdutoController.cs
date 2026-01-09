@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PetsTudo.DTOs;
 using PetsTudo.Services;
 
 namespace PetsTudo.Controllers
@@ -28,7 +29,7 @@ namespace PetsTudo.Controllers
         }
 
         //GET - api/produto/{id}
-        [HttpGet("{id}")]
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> ObterProdutoPorId(int id)
         {
             var produto = await _produtoService.GetProductByIdAsync(id);
@@ -37,6 +38,17 @@ namespace PetsTudo.Controllers
                 return NotFound();
             }
             return Ok(produto);
+        }
+        [HttpPost("comprar")]
+        public async Task<IActionResult> ComprarProduto([FromBody] CompraRequest comprarequest)
+        {
+            var sucesso = await _produtoService.DecreaseProductStockAsync(comprarequest.ProdutoId, comprarequest.Quantidade);
+            if (!sucesso)
+            {
+                return BadRequest("Produto não encontrado");
+            }
+
+            return Ok(new { Mensage = "Compra Realizada Com Sucesso!", ProdutoId = comprarequest.ProdutoId, Quantidade = comprarequest.Quantidade });
         }
     }
 }
