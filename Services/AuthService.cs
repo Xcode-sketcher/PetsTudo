@@ -54,6 +54,28 @@ namespace PetsTudo.Services
                 perfil = novoUsuario.perfil
             };
         }
+        public async Task<UsuarioResponse> CadastrarUsuarioAdmin(CadastroRequest cadastroRequest)
+        {
+            var hashedSenha = _passwordHasher.Hash(cadastroRequest.senha);
+            var novoUsuario = new Usuario
+            {
+                nome = cadastroRequest.nome,
+                email = cadastroRequest.email,
+                senha = hashedSenha,
+                perfil = "Admin",
+                dataCriacao = DateTime.UtcNow
+            };
+
+            await _userRepository.AddAsync(novoUsuario);
+
+            return new UsuarioResponse
+            {
+                Id = novoUsuario.Id,
+                nome = novoUsuario.nome,
+                email = novoUsuario.email,
+                perfil = novoUsuario.perfil
+            };
+        }
         public async Task<string> LogarUsuario(PetsTudo.DTOs.LoginRequest loginRequest)
         {
             var usuario = await _userRepository.GetByEmailAsync(loginRequest.email);

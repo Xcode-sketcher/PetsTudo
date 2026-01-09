@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PetsTudo.DTOs;
 using PetsTudo.Services;
@@ -41,6 +42,13 @@ namespace PetsTudo.Controllers
             var usuario = await _authService.CadastrarUsuario(cadastroRequest);
             return await Task.FromResult(CreatedAtAction(nameof(Cadastrar), new { id = usuario.Id }, usuario));
         }
+        [HttpPost("register/admin")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> CadastrarAdmin([FromBody] CadastroRequest cadastroRequest)
+        {
+            var usuario = await _authService.CadastrarUsuarioAdmin(cadastroRequest);
+            return await Task.FromResult(CreatedAtAction(nameof(CadastrarAdmin), new { id = usuario.Id }, usuario));
+        }
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
         {
@@ -51,7 +59,7 @@ namespace PetsTudo.Controllers
             }
 
             var token = authHeader.Substring("Bearer ".Length).Trim();
-            
+
             if (!string.IsNullOrEmpty(token))
             {
                 _tokenBlacklistService.AddToBlacklist(token);
