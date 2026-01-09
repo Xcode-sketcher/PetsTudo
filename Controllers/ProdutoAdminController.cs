@@ -51,32 +51,11 @@ namespace PetsTudo.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> AtualizarProduto(int id, [FromBody] ProdutoPutRequest produto)
         {
-            var produtoExistente = await _produtoService.GetProductByIdAsync(id);
-            if (produtoExistente == null)
+            if (!await _produtoService.UpdateProductAsync(id, produto))
             {
-                return NotFound();
+                return BadRequest();
             }
-            if (produto.nome != null)
-                produtoExistente.nome = produto.nome;
-            if (produto.descricao != null)
-                produtoExistente.descricao = produto.descricao;
-            if (produto.fotoUrl != null)
-                produtoExistente.fotoUrl = produto.fotoUrl;
-            if (produto.preco.HasValue)
-                produtoExistente.preco = produto.preco.Value;
-            if (produto.tags != null)
-            {
-                produtoExistente.Tags.Clear();
-                foreach (var tagNome in produto.tags)
-                {
-                    var tag = await _produtoService.GetOrCreateTagByNameAsync(tagNome);
-                    produtoExistente.Tags.Add(tag);
-                }
-            }
-            produtoExistente.dataAtualizacao = DateTime.UtcNow;
 
-
-            await _produtoService.UpdateProductAsync(produtoExistente);
             return NoContent();
         }
         //DELETE - api/produtoadmin/{id}

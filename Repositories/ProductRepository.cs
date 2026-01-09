@@ -15,10 +15,10 @@ namespace PetsTudo.Repositories
         {
             _context = context;
         }
-        public Task AddAsync(Produto produto)
+        public async Task AddAsync(Produto produto)
         {
             _context.Produtos.Add(produto);
-            return _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(int id)
