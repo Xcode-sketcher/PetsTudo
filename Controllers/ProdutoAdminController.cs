@@ -29,7 +29,7 @@ namespace PetsTudo.Controllers
             {
                 nome = dto.nome,
                 descricao = dto.descricao,
-                fotoUrl = dto.fotoUrl,
+                fotoUrl = dto.fotoUrl ?? "",
                 preco = dto.preco,
                 dataCriacao = DateTime.UtcNow
             };
