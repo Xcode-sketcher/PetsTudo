@@ -5,15 +5,16 @@ using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Mvc.TagHelpers;
 
 namespace PetsTudo.Models
 {
     public class Produto
     {
         public int Id { get; set; }
-        public string nome { get; set; }
-        public string descricao { get; set; }
-        public string fotoUrl { get; set; }
+        public required string nome { get; set; }
+        public required string descricao { get; set; }
+        public required string fotoUrl { get; set; }
         public int estoque { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
