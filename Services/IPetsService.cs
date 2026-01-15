@@ -13,7 +13,7 @@ namespace PetsTudo.Services
         Task<IEnumerable<Pets>> GetPetsAsync();
         Task<Pets?> GetPetByIdAsync(int id);
         Task AddPetAsync(PetsCreateRequest pet);
-        Task UpdatePetAsync(int id, PetsPutRequest request);
+        Task UpdatePetAsync(int id, PetsPutRequest pet);
         Task DeletePetAsync(int id);
 
     }

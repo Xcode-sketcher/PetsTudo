@@ -44,7 +44,7 @@ namespace PetsTudo.Services
             var pet = await _petsRepository.GetPetByIdAsync(id);
             if (pet == null)
             {
-                throw new KeyNotFoundException("Pet not found");
+                throw new KeyNotFoundException("Pet não encontrado");
             }
 
             if (request.nome != null) pet.nome = request.nome;
