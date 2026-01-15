@@ -83,7 +83,7 @@ namespace PetsTudo.Services
             {
                 return _tokenService.GerarToken(usuario);
             }
-            return null;
+            return "";
         }
     }
 }
