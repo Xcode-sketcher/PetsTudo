@@ -19,7 +19,7 @@ namespace PetsTudo.Services
 
         public string GerarToken(Usuario usuario)
         {
-            var key = Encoding.UTF8.GetBytes(_configuration["Jwt:key"]);
+            var key = Encoding.UTF8.GetBytes(_configuration["Jwt:key"]!);
             var tokenHandler = new JwtSecurityTokenHandler();
             var tokenDescriptor = new SecurityTokenDescriptor
             {
