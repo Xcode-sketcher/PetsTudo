@@ -19,15 +19,18 @@ namespace PetsTudo.Controllers
         {
             _petsService = petsService;
         }
+        //GET - api/pets
         [HttpGet]
         public async Task<IActionResult> ListarPets()
         {
             var pets = await _petsService.GetPetsAsync();
             return Ok(pets);
         }
+        //GET - api/pets/{id}
         [HttpGet("id:int")]
         public async Task<IActionResult> ListarPetPorId(int id)
         {
+            if (id <= 0) return BadRequest();
             var pet = await _petsService.GetPetByIdAsync(id);
             if (pet == null) return NotFound();
             return Ok(pet);
