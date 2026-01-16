@@ -17,22 +17,38 @@ namespace PetsTudo.Controllers
         {
             _petsService = petsService;
         }
+        //POST - api/pets
         [HttpPost]
         public async Task<IActionResult> CriarPet([FromBody] PetsCreateRequest pets)
         {
-            var pet = _petsService.AddPetAsync(pets);
-
+            await _petsService.AddPetAsync(pets);
             return Created();
         }
-        [HttpPut]
+        //PUT - api/pets/{id}
+        [HttpPut("{id:int}")]
         public async Task<IActionResult> AtualizarPet(int id, [FromBody] PetsPutRequest pets)
         {
-            await _petsService.UpdatePetAsync(id, pets);
-            return Ok();
+            if (id <= 0) return BadRequest();
+
+            try
+            {
+                await _petsService.UpdatePetAsync(id, pets);
+                return Ok();
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
         }
-        [HttpDelete]
+        //DELETE - api/pets/{id}
+        [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeletarPet(int id)
         {
+            if (id <= 0) return BadRequest();
+
+            var pet = await _petsService.GetPetByIdAsync(id);
+            if (pet == null) return NotFound();
+
             await _petsService.DeletePetAsync(id);
             return Ok();
         }
