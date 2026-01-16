@@ -31,6 +31,9 @@ namespace PetsTudo.Services
         public Task<Produto?> GetProductByIdAsync(int id) =>
             _productRepository.GetByIdAsync(id);
 
+        public Task<IEnumerable<Produto>> GetProductsByTagAsync(string tagName) =>
+            _productRepository.GetProductsByTagAsync(tagName);
+
         public async Task<bool> UpdateProductAsync(int id, ProdutoPutRequest Produto)
         {
             var produtoExistente = await _productRepository.GetByIdAsync(id);

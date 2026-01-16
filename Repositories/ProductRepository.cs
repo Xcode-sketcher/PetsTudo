@@ -47,5 +47,13 @@ namespace PetsTudo.Repositories
             _context.Produtos.Update(produto);
             await _context.SaveChangesAsync();
         }
+
+        public async Task<IEnumerable<Produto>> GetProductsByTagAsync(string tagName)
+        {
+            return await _context.Produtos
+                .Where(p => p.Tags.Any(t => t.nome == tagName))
+                .Include(p => p.Tags)
+                .ToListAsync();
+        }
     }
 }

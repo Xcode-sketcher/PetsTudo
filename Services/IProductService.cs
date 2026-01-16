@@ -16,5 +16,6 @@ namespace PetsTudo.Services
         Task DeleteProductAsync(int id);
         Task<Tag> GetOrCreateTagByNameAsync(string nome);
         Task<bool> DecreaseProductStockAsync(int produtoId, int quantidade);
+        Task<IEnumerable<Produto>> GetProductsByTagAsync(string tagName);
     }
 }

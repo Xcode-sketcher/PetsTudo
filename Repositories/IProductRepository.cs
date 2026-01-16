@@ -13,5 +13,6 @@ namespace PetsTudo.Repositories
         Task AddAsync(Produto produto);
         Task UpdateAsync(Produto produto);
         Task DeleteAsync(int id);
+        Task<IEnumerable<Produto>> GetProductsByTagAsync(string tagName);
     }
 }

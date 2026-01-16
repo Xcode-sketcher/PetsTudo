@@ -39,13 +39,27 @@ namespace PetsTudo.Controllers
             }
             return Ok(produto);
         }
+
+        //GET - api/produto/tag/{tagName}
+        [HttpGet("tag/{tagName}")]
+        public async Task<IActionResult> ListarProdutosPorTag(string tagName)
+        {
+            if (string.IsNullOrWhiteSpace(tagName))
+            {
+                return BadRequest("O nome da tag não pode ser vazio.");
+            }
+
+            var produtos = await _produtoService.GetProductsByTagAsync(tagName);
+            return Ok(produtos);
+        }
+        //POST - api/produto/comprar
         [HttpPost("comprar")]
         public async Task<IActionResult> ComprarProduto([FromBody] CompraRequest comprarequest)
         {
             var sucesso = await _produtoService.DecreaseProductStockAsync(comprarequest.ProdutoId, comprarequest.Quantidade);
             if (!sucesso)
             {
-                return BadRequest("Produto não encontrado");
+                return BadRequest("Produto não encontrado ou estoque insuficiente.");
             }
 
             return Ok(new { Mensage = "Compra Realizada Com Sucesso!", ProdutoId = comprarequest.ProdutoId, Quantidade = comprarequest.Quantidade });
