@@ -15,9 +15,12 @@ namespace PetsTudo.Controllers
     public class ProdutoController : ControllerBase
     {
         private readonly IProductService _produtoService;
-        public ProdutoController(IProductService produtoService)
+        private readonly ICartService _cartService;
+
+        public ProdutoController(IProductService produtoService, ICartService cartService)
         {
             _produtoService = produtoService;
+            _cartService = cartService;
         }
 
         //GET - api/produto
@@ -52,17 +55,54 @@ namespace PetsTudo.Controllers
             var produtos = await _produtoService.GetProductsByTagAsync(tagName);
             return Ok(produtos);
         }
-        //POST - api/produto/comprar
-        [HttpPost("comprar")]
-        public async Task<IActionResult> ComprarProduto([FromBody] CompraRequest comprarequest)
+        //POST - api/produto/carrinho
+        [HttpPost("carrinho")]
+        public async Task<IActionResult> AdicionarAoCarrinho([FromBody] CarrinhoRequest carrinhorequest)
         {
-            var sucesso = await _produtoService.DecreaseProductStockAsync(comprarequest.ProdutoId, comprarequest.Quantidade);
-            if (!sucesso)
+            var userId = User.Identity?.Name;
+            if (string.IsNullOrEmpty(userId))
             {
-                return BadRequest("Produto não encontrado ou estoque insuficiente.");
+                return Unauthorized();
             }
 
-            return Ok(new { Mensage = "Compra Realizada Com Sucesso!", ProdutoId = comprarequest.ProdutoId, Quantidade = comprarequest.Quantidade });
+            try
+            {
+                await _cartService.AddToCartAsync(userId, carrinhorequest, _produtoService);
+                var produto = await _produtoService.GetProductByIdAsync(carrinhorequest.ProdutoId);
+                return Ok(new { Mensage = "Produto Adicionado ao Carrinho com Sucesso!", Produto = produto, Quantidade = carrinhorequest.Quantidade });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+        //POST - api/produto/comprar
+        [HttpPost("comprar")]
+        public async Task<IActionResult> ComprarProduto()
+        {
+            var userId = User.Identity?.Name;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var carrinho = await _cartService.GetCartAsync(userId);
+            if (!carrinho.Any())
+            {
+                return BadRequest("Carrinho vazio.");
+            }
+
+            var sucesso = await _cartService.PurchaseCartAsync(userId, _produtoService);
+            if (!sucesso)
+            {
+                return BadRequest("Erro ao processar compra. Verifique estoque dos produtos.");
+            }
+
+            return Ok(new { Mensage = "Compra Realizada Com Sucesso!", ItensComprados = carrinho.Select(i => new { i.ProdutoId, i.Quantidade }) });
         }
     }
 }
